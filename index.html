@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RootLog">
+<title>RootLog — Carnet CTF &amp; cheat sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0B0E13;
+  --panel:   #12161D;
+  --panel2:  #181E27;
+  --line:    #232B36;
+  --text:    #D8E1E8;
+  --text2:   #7E8B99;
+  --text3:   #4A5563;
+  --accent:  #58A6FF;
+  --accent-dim: rgba(88,166,255,.14);
+
+  --green:   #56D364; --green-bg: rgba(86,211,100,.12);
+  --amber:   #E3B341; --amber-bg: rgba(227,179,65,.12);
+  --red:     #F85149; --red-bg:   rgba(248,81,73,.12);
+
+  --radius:    10px;
+  --radius-sm: 8px;
+  --tab-h:     64px;
+  --safe-top:  env(safe-area-inset-top, 0px);
+  --safe-bot:  env(safe-area-inset-bottom, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{font-family:'Inter',sans-serif;color:var(--text);display:flex;flex-direction:column;max-width:430px;margin:0 auto;-webkit-font-smoothing:antialiased;}
+.mono{font-family:'Fira Code',monospace;font-feature-settings:"calt" 1;}
+
+/* ===== TOP HEADER ===== */
+#topnav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(11,14,19,.92);backdrop-filter:blur(14px);
+  padding:calc(14px + var(--safe-top)) 20px 14px;
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;justify-content:space-between;}
+.brand-mark{display:flex;align-items:center;gap:11px;}
+.brand-icon{
+  width:34px;height:34px;border-radius:9px;background:var(--accent-dim);
+  border:1px solid rgba(88,166,255,.3);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--accent);
+  font-family:'Fira Code',monospace;font-weight:700;font-size:15px;
+}
+.brand-title{font-size:17px;font-weight:700;letter-spacing:.04em;font-family:'Fira Code',monospace;}
+.brand-sub{font-size:10.5px;color:var(--text3);letter-spacing:.08em;margin-top:2px;font-family:'Fira Code',monospace;}
+.settings-btn{
+  width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
+  background:var(--panel);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--text2);flex-shrink:0;transition:all .15s;
+}
+.settings-btn svg{width:16px;height:16px;stroke-width:1.8;}
+.settings-btn:active{border-color:var(--accent);color:var(--accent);}
+
+/* ===== MAIN ===== */
+#app-main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--tab-h) + var(--safe-bot) + 90px);}
+.page{display:none;}
+.page.active{display:block;}
+.section{padding:18px 20px 0;}
+.section:last-child{padding-bottom:18px;}
+
+/* ===== HEADINGS ===== */
+.page-title{font-size:21px;font-weight:700;letter-spacing:-.01em;margin-bottom:2px;}
+.page-sub{font-size:12.5px;color:var(--text2);margin-bottom:18px;line-height:1.6;}
+.sec-label{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 12px;}
+.sec-label-text{
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text2);
+  display:flex;align-items:center;gap:8px;font-weight:600;
+}
+.sec-label-text::before{content:'';display:inline-block;width:12px;height:1px;background:var(--accent);}
+.sec-link{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);cursor:pointer;font-weight:600;}
+
+/* ===== STATS GRID ===== */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;}
+.stat-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px;}
+.stat-num{font-family:'Fira Code',monospace;font-weight:700;font-size:26px;letter-spacing:-.01em;line-height:1;color:var(--accent);}
+.stat-num.green{color:var(--green);}
+.stat-num.amber{color:var(--amber);}
+.stat-lbl{font-size:11px;color:var(--text2);font-weight:500;margin-top:5px;letter-spacing:.02em;}
+
+/* ===== CATEGORY BARS ===== */
+.cat-bar-row{margin-bottom:13px;}
+.cat-bar-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;}
+.cat-bar-name{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.cat-bar-val{font-family:'Fira Code',monospace;font-size:12px;font-weight:700;color:var(--text2);}
+.cat-bar-track{height:7px;background:var(--panel2);border-radius:4px;overflow:hidden;}
+.cat-bar-fill{height:100%;border-radius:4px;}
+
+/* ===== TAG ===== */
+.tag{
+  font-family:'Fira Code',monospace;font-size:10px;font-weight:700;
+  padding:2px 6px;border-radius:4px;border:1px solid currentColor;
+  letter-spacing:.04em;white-space:nowrap;flex-shrink:0;
+}
+
+/* ===== LOG LINE (challenge row) ===== */
+.logline{
+  display:flex;align-items:flex-start;gap:11px;
+  padding:12px 13px;border:1px solid var(--line);border-left:3px solid var(--line);
+  border-radius:var(--radius-sm);background:var(--panel);margin-bottom:8px;
+  cursor:pointer;transition:border-color .15s;
+}
+.logline:active{border-color:var(--text3);}
+.logline-main{flex:1;min-width:0;}
+.logline-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;}
+.logline-title{font-size:13.5px;font-weight:600;}
+.logline-meta{font-family:'Fira Code',monospace;font-size:10.5px;color:var(--text3);display:flex;gap:10px;flex-wrap:wrap;}
+.status-tag{
+  font-family:'Fira Code',monospace;font-size:9.5px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:5px;flex-shrink:0;
+}
+.status-tag.resolu{background:var(--green-bg);color:var(--green);}
+.status-tag.encours{background:var(--amber-bg);color:var(--amber);}
+.status-tag.abandonne{background:var(--red-bg);color:var(--red);}
+
+.day-divider{display:flex;align-items:center;gap:10px;margin:18px 0 4px;}
+.day-divider:first-child{margin-top:0;}
+.day-label{
+  font-family:'Fira Code',monospace;font-size:11px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--text);white-space:nowrap;
+}
+.day-line{flex:1;height:1px;background:var(--line);}
+.day-count{font-family:'Fira Code',monospace;font-size:10.5px;color:var(--text3);}
+
+/* ===== SEARCH & FILTERS ===== */
+.search-wrap{
+  display:flex;align-items:center;gap:9px;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:11px 14px;margin-bottom:12px;
+}
+.search-wrap svg{width:16px;height:16px;stroke:var(--text3);stroke-width:2;flex-shrink:0;}
+.search-wrap input{border:none;background:none;padding:0;font-size:14px;flex:1;color:var(--text);font-family:'Inter',sans-serif;outline:none;}
+.search-wrap input::placeholder{color:var(--text3);}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;overflow-x:auto;padding-bottom:2px;}
+.chip{
+  font-size:11px;font-weight:600;letter-spacing:.03em;
+  padding:7px 13px;border-radius:14px;border:1px solid var(--line);
+  background:var(--panel);color:var(--text2);cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.chip.active{background:var(--accent-dim);color:var(--accent);border-color:var(--accent);}
+
+/* ===== COMMAND CARD ===== */
+.cmd-card{
+  background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line);
+  border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;
+}
+.cmd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.cmd-title{font-size:13px;font-weight:600;}
+.cmd-line{
+  font-family:'Fira Code',monospace;font-feature-settings:"calt" 1;
+  font-size:12.5px;background:var(--panel2);border:1px solid var(--line);
+  padding:9px 11px;border-radius:6px;display:flex;justify-content:space-between;
+  align-items:center;gap:8px;overflow-x:auto;white-space:pre;color:var(--text);
+}
+.cmd-copy{
+  width:28px;height:28px;border-radius:6px;border:1px solid var(--line);
+  background:var(--panel);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--text2);flex-shrink:0;transition:all .15s;
+}
+.cmd-copy svg{width:13px;height:13px;stroke-width:2.2;}
+.cmd-copy.copied{color:var(--green);border-color:var(--green);}
+.cmd-desc{font-size:12px;color:var(--text2);margin-top:8px;line-height:1.55;}
+.cmd-del{
+  width:26px;height:26px;border-radius:6px;border:1px solid var(--line);
+  background:var(--panel2);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--red);flex-shrink:0;
+}
+.cmd-del svg{width:12px;height:12px;stroke-width:2.2;}
+
+.cmd-cat-hd{
+  display:flex;align-items:center;gap:8px;margin:20px 0 10px;
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+}
+.cmd-cat-hd:first-child{margin-top:0;}
+.cmd-cat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* ===== TREND CHART ===== */
+.trend-chart{
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 10px 6px;height:150px;
+  display:flex;align-items:flex-end;gap:8px;background:var(--panel);
+}
+.trend-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.trend-bar{width:14px;border-radius:3px 3px 0 0;min-height:2px;background:var(--accent);}
+.trend-lbl{font-family:'Fira Code',monospace;font-size:9px;color:var(--text3);letter-spacing:.05em;}
+.trend-val{font-family:'Fira Code',monospace;font-size:9px;color:var(--text2);}
+
+/* ===== EMPTY STATE ===== */
+.empty{text-align:center;padding:50px 20px;}
+.empty-mark{
+  width:52px;height:52px;border:1.5px dashed var(--line);border-radius:50%;
+  margin:0 auto 14px;display:flex;align-items:center;justify-content:center;color:var(--text3);
+}
+.empty-mark svg{width:22px;height:22px;stroke-width:1.6;}
+.empty h3{font-size:14px;font-weight:700;margin-bottom:5px;}
+.empty p{font-size:12px;color:var(--text2);line-height:1.7;max-width:240px;margin:0 auto;}
+
+/* ===== TAB BAR ===== */
+#tab-bar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;
+  background:rgba(11,14,19,.92);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+  display:flex;z-index:100;
+  padding:8px 8px calc(8px + var(--safe-bot));
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;padding:6px 4px;cursor:pointer;color:var(--text3);
+}
+.tab svg{width:19px;height:19px;stroke-width:1.8;}
+.tab-lbl{font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
+.tab.active{color:var(--accent);}
+
+/* ===== FAB ===== */
+.fab{
+  position:fixed;bottom:calc(var(--tab-h) + var(--safe-bot) + 16px);
+  right:calc(50% - 215px + 18px);
+  width:54px;height:54px;border-radius:50%;
+  background:var(--accent);color:var(--bg);border:none;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 20px rgba(88,166,255,.35);cursor:pointer;z-index:90;
+  transition:transform .15s;
+}
+.fab:active{transform:scale(.93);}
+.fab svg{width:24px;height:24px;stroke-width:2.4;}
+@media(min-width:430px){.fab{right:24px;}}
+
+/* ===== TYPE GRID (category picker) ===== */
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+.type-opt{
+  display:flex;align-items:center;gap:8px;padding:11px 10px;border-radius:var(--radius-sm);
+  border:1.5px solid var(--line);background:var(--panel2);cursor:pointer;transition:all .15s;
+}
+.type-opt-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.type-opt-lbl{font-size:11.5px;font-weight:600;line-height:1.3;}
+.type-opt.active{background:rgba(88,166,255,.08);}
+
+/* ===== SWITCH ROWS ===== */
+.switch-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.switch-btn{
+  flex:1;min-width:70px;text-align:center;padding:11px 8px;border-radius:var(--radius-sm);
+  border:1.5px solid var(--line);background:var(--panel2);
+  font-size:12px;font-weight:700;letter-spacing:.04em;
+  cursor:pointer;color:var(--text2);transition:all .15s;
+}
+.switch-btn.active{border-color:var(--accent);background:var(--accent-dim);color:var(--accent);}
+
+/* ===== FORM ===== */
+.form-group{margin-bottom:14px;}
+.form-label{
+  font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text2);margin-bottom:6px;display:block;
+}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+input,select,textarea{
+  width:100%;font-family:'Inter',sans-serif;
+  font-size:14px;color:var(--text);background:var(--panel2);
+  border:1.5px solid var(--line);border-radius:var(--radius-sm);
+  padding:11px 13px;-webkit-appearance:none;outline:none;
+  transition:border-color .15s;
+}
+input::placeholder,textarea::placeholder{color:var(--text3);}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+textarea{resize:none;line-height:1.6;}
+textarea.code-input{font-family:'Fira Code',monospace;font-size:13px;}
+select{cursor:pointer;}
+
+/* ===== MODAL ===== */
+.modal-backdrop{position:fixed;inset:0;background:rgba(5,6,9,.6);z-index:200;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .25s;}
+.modal-backdrop.open{opacity:1;pointer-events:all;}
+.modal-sheet{
+  background:var(--panel);border-radius:16px 16px 0 0;border:1px solid var(--line);border-bottom:none;
+  width:100%;max-width:430px;margin:0 auto;
+  padding:0 0 calc(22px + var(--safe-bot));
+  transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);
+  max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.modal-backdrop.open .modal-sheet{transform:translateY(0);}
+.modal-handle{width:36px;height:4px;border-radius:2px;background:var(--line);margin:12px auto 14px;}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;padding:0 18px 16px;}
+.modal-title{font-size:15px;font-weight:700;letter-spacing:.02em;}
+.modal-close{width:30px;height:30px;border-radius:50%;background:var(--panel2);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);}
+.modal-close svg{width:15px;height:15px;stroke-width:2.2;}
+.modal-body{padding:0 18px;}
+.form-actions{display:flex;gap:10px;margin-top:6px;}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font-size:13px;font-weight:700;letter-spacing:.04em;
+  padding:13px 20px;border-radius:var(--radius-sm);border:1.5px solid var(--line);cursor:pointer;
+  transition:all .15s;font-family:'Inter',sans-serif;
+}
+.btn:active{transform:scale(.98);}
+.btn-primary{background:var(--accent);color:var(--bg);border-color:var(--accent);flex:2;}
+.btn-ghost{background:var(--panel2);color:var(--text2);flex:1;}
+.btn-danger{background:var(--red-bg);color:var(--red);border-color:var(--red);}
+
+/* ===== TOAST ===== */
+.toast{
+  position:fixed;bottom:calc(var(--tab-h) + var(--safe-bot) + 16px);left:50%;
+  transform:translateX(-50%) translateY(16px);
+  background:var(--panel);border:1px solid var(--line);color:var(--text);
+  font-size:12.5px;font-weight:600;
+  padding:11px 22px;border-radius:var(--radius-sm);opacity:0;transition:all .25s;
+  pointer-events:none;z-index:300;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ===== DESKTOP / LARGE SCREENS ===== */
+@media(min-width:700px){
+  body{max-width:100%;}
+  #topnav{padding:18px 32px;}
+  #tab-bar{
+    position:sticky;bottom:auto;top:0;left:0;transform:none;order:-1;
+    width:100%;max-width:100%;height:auto;
+    border-top:none;border-bottom:1px solid var(--line);
+    justify-content:flex-start;gap:8px;padding:10px 32px;z-index:99;
+  }
+  .tab{flex:0 0 auto;flex-direction:row;gap:8px;padding:6px 14px 6px 6px;}
+  #app-main{padding-bottom:32px;}
+  .section{padding:24px 32px 0;}
+
+  .stat-grid{grid-template-columns:repeat(4,1fr);}
+  #challenges-list{display:grid;grid-template-columns:repeat(2,1fr);gap:0 24px;align-items:start;}
+  #challenges-list .day-divider, #challenges-list .empty{grid-column:1/-1;}
+  #commands-list{display:grid;grid-template-columns:repeat(2,1fr);gap:0 24px;align-items:start;}
+  #commands-list .cmd-cat-hd, #commands-list .empty{grid-column:1/-1;}
+  #home-categories{display:grid;grid-template-columns:repeat(2,1fr);gap:0 32px;}
+
+  .modal-backdrop{align-items:center;justify-content:center;}
+  .modal-sheet{border-radius:16px;max-width:520px;transform:translateY(20px) scale(.97);}
+  .modal-backdrop.open .modal-sheet{transform:translateY(0) scale(1);}
+
+  .fab{right:32px;bottom:32px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== TOP HEADER ===== -->
+<div id="topnav">
+  <div class="brand">
+    <div class="brand-mark">
+      <div class="brand-icon">#</div>
+      <div>
+        <div class="brand-title">rootlog</div>
+        <div class="brand-sub" id="topbar-date"></div>
+      </div>
+    </div>
+    <div class="settings-btn" onclick="openSheet('modal-info')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    </div>
+  </div>
+</div>
+
+<div id="app-main">
+
+<!-- ===== PAGE: ACCUEIL ===== -->
+<div class="page active" id="page-home">
+  <div class="section">
+    <div class="page-title">Carnet de progression</div>
+    <div class="page-sub">Suivi des challenges CTF / labs et répartition par domaine</div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-total">0</div>
+        <div class="stat-lbl">Challenges total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num green" id="stat-resolu">0</div>
+        <div class="stat-lbl">Résolus</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num amber" id="stat-encours">0</div>
+        <div class="stat-lbl">En cours</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-time">0h</div>
+        <div class="stat-lbl">Temps total</div>
+      </div>
+    </div>
+
+    <div class="sec-label">
+      <span class="sec-label-text">Répartition par domaine</span>
+      <span class="sec-link" onclick="goPage('stats')">Stats</span>
+    </div>
+    <div id="home-categories"></div>
+
+    <div class="sec-label">
+      <span class="sec-label-text">Derniers challenges</span>
+      <span class="sec-link" onclick="goPage('challenges')">Tout voir</span>
+    </div>
+    <div id="home-recent"></div>
+  </div>
+</div>
+
+<!-- ===== PAGE: CHALLENGES ===== -->
+<div class="page" id="page-challenges">
+  <div class="section">
+    <div class="page-title">Challenges &amp; labs</div>
+    <div class="page-sub" id="challenges-count">0 entrée</div>
+
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="challenges-search" placeholder="Titre, outils, writeup..." oninput="renderChallenges()">
+    </div>
+    <div class="chips" id="challenges-chips"></div>
+
+    <div id="challenges-list" style="margin-top:14px;"></div>
+  </div>
+</div>
+
+<!-- ===== PAGE: COMMANDES ===== -->
+<div class="page" id="page-commands">
+  <div class="section">
+    <div class="page-title">Cheat sheet</div>
+    <div class="page-sub">Commandes utiles classées par domaine · touchez pour copier</div>
+
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="commands-search" placeholder="Commande, outil, description..." oninput="renderCommands()">
+    </div>
+    <div class="chips" id="commands-chips"></div>
+
+    <div id="commands-list" style="margin-top:14px;"></div>
+  </div>
+</div>
+
+<!-- ===== PAGE: STATS ===== -->
+<div class="page" id="page-stats">
+  <div class="section">
+    <div class="page-title">Statistiques</div>
+    <div class="page-sub">Répartition par plateforme, difficulté et évolution mensuelle</div>
+
+    <div class="sec-label" style="margin-top:0;">
+      <span class="sec-label-text">Par plateforme</span>
+    </div>
+    <div id="stats-platform"></div>
+
+    <div class="sec-label">
+      <span class="sec-label-text">Par difficulté</span>
+    </div>
+    <div id="stats-difficulty"></div>
+
+    <div class="sec-label">
+      <span class="sec-label-text">Challenges par mois (6 derniers mois)</span>
+    </div>
+    <div class="trend-chart" id="trend-chart"></div>
+  </div>
+</div>
+
+</div><!-- /app-main -->
+
+<!-- ===== TAB BAR ===== -->
+<div id="tab-bar">
+  <div class="tab active" id="tab-home" onclick="goPage('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    <span class="tab-lbl">Accueil</span>
+  </div>
+  <div class="tab" id="tab-challenges" onclick="goPage('challenges')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+    <span class="tab-lbl">Challenges</span>
+  </div>
+  <div class="tab" id="tab-commands" onclick="goPage('commands')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    <span class="tab-lbl">Commandes</span>
+  </div>
+  <div class="tab" id="tab-stats" onclick="goPage('stats')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span class="tab-lbl">Stats</span>
+  </div>
+</div>
+
+<!-- ===== FAB ===== -->
+<button class="fab" id="fab-btn" onclick="fabAction()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<!-- ===== MODAL: ADD/EDIT CHALLENGE ===== -->
+<div class="modal-backdrop" id="modal-challenge" onclick="closeSheet('modal-challenge')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-hd">
+      <div class="modal-title" id="challenge-modal-title">Nouveau challenge</div>
+      <button class="modal-close" onclick="closeSheet('modal-challenge')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <div class="form-label">Titre</div>
+        <input type="text" id="f-title" placeholder="ex: Lame, SQLi sur DVWA, TryHackMe — Blue...">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Domaine</div>
+        <div class="type-grid" id="cat-grid"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <div class="form-label">Plateforme</div>
+          <select id="f-platform">
+            <option>HackTheBox</option>
+            <option>TryHackMe</option>
+            <option>CTF (compétition)</option>
+            <option>Lab personnel</option>
+            <option>TP / Cours</option>
+            <option>Autre</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Date</div>
+          <input type="date" id="f-date">
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Difficulté</div>
+        <div class="switch-row" id="diff-switch">
+          <div class="switch-btn" data-d="Facile" onclick="selectDiff('Facile')">Facile</div>
+          <div class="switch-btn" data-d="Moyen" onclick="selectDiff('Moyen')">Moyen</div>
+          <div class="switch-btn" data-d="Difficile" onclick="selectDiff('Difficile')">Difficile</div>
+          <div class="switch-btn" data-d="Insane" onclick="selectDiff('Insane')">Insane</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Statut</div>
+        <div class="switch-row" id="status-switch">
+          <div class="switch-btn" data-s="encours" onclick="selectStatus('encours')">En cours</div>
+          <div class="switch-btn" data-s="resolu" onclick="selectStatus('resolu')">Résolu</div>
+          <div class="switch-btn" data-s="abandonne" onclick="selectStatus('abandonne')">Abandonné</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Temps passé (minutes)</div>
+        <input type="number" inputmode="numeric" id="f-time" placeholder="60">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Outils utilisés</div>
+        <input type="text" id="f-tools" placeholder="nmap, burpsuite, gobuster...">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Writeup / notes</div>
+        <textarea id="f-writeup" rows="4" placeholder="Méthodologie, vulnérabilité exploitée, flag, points à retenir..."></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeSheet('modal-challenge')">Annuler</button>
+        <button class="btn btn-primary" onclick="saveChallenge()">Enregistrer</button>
+      </div>
+      <div class="form-actions" id="challenge-delete-row" style="display:none;margin-top:10px;">
+        <button class="btn btn-danger" style="flex:1;" onclick="deleteChallenge()">Supprimer cette entrée</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: ADD COMMAND ===== -->
+<div class="modal-backdrop" id="modal-command" onclick="closeSheet('modal-command')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-hd">
+      <div class="modal-title">Ajouter une commande</div>
+      <button class="modal-close" onclick="closeSheet('modal-command')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <div class="form-label">Domaine</div>
+        <div class="type-grid" id="cmd-cat-grid"></div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Titre</div>
+        <input type="text" id="fc-title" placeholder="ex: Scan complet TCP">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Commande</div>
+        <textarea id="fc-command" rows="2" class="code-input" placeholder="nmap -sC -sV -p- 10.10.10.10"></textarea>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Description</div>
+        <textarea id="fc-desc" rows="2" placeholder="À quoi sert cette commande, contexte d'usage..."></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeSheet('modal-command')">Annuler</button>
+        <button class="btn btn-primary" onclick="saveCommand()">Ajouter</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: INFO ===== -->
+<div class="modal-backdrop" id="modal-info" onclick="closeSheet('modal-info')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-hd">
+      <div class="modal-title">À propos</div>
+      <button class="modal-close" onclick="closeSheet('modal-info')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" style="font-size:13px;color:var(--text2);line-height:1.8;padding-bottom:10px;">
+      <p style="margin-bottom:12px;"><strong style="color:var(--text);">rootlog</strong> est un carnet de progression personnel pour vos challenges CTF, labs et TP réseau/cyber. Toutes les données restent stockées localement sur cet appareil.</p>
+      <p style="margin-bottom:12px;">L'onglet <strong style="color:var(--text);">Commandes</strong> contient une cheat sheet de base par domaine (recon, web, réseau, crypto, forensics, reverse, pwn, privesc...) — touchez une commande pour la copier. Vous pouvez ajouter vos propres commandes via le bouton +.</p>
+      <p>Les commandes personnalisées peuvent être supprimées ; la cheat sheet de base reste toujours disponible.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== DATA ===== */
+const CATEGORIES = [
+  {id:'reseau', label:'Réseau', color:'#56D364'},
+  {id:'web', label:'Web', color:'#58A6FF'},
+  {id:'crypto', label:'Crypto', color:'#BC8CFF'},
+  {id:'forensics', label:'Forensics', color:'#39C5CF'},
+  {id:'reverse', label:'Reverse Engineering', color:'#F0883E'},
+  {id:'pwn', label:'Exploitation / Pwn', color:'#F85149'},
+  {id:'osint', label:'OSINT', color:'#E3B341'},
+  {id:'stegano', label:'Stéganographie', color:'#F778BA'},
+  {id:'privesc', label:'Post-exploitation / PrivEsc', color:'#D2A8FF'},
+  {id:'autre', label:'Autre', color:'#8B949E'}
+];
+const DIFF_COLORS = {Facile:'#56D364', Moyen:'#E3B341', Difficile:'#F0883E', Insane:'#F85149'};
+
+const CMD_LIBRARY = [
+  {cat:'reseau', title:'Scan TCP complet', cmd:'nmap -sC -sV -p- <IP>', desc:'Scan tous les ports TCP avec detection de version et scripts par defaut.'},
+  {cat:'reseau', title:'Scan UDP rapide', cmd:'nmap -sU --top-ports 100 <IP>', desc:'Scan des 100 ports UDP les plus courants (les scans UDP complets sont lents).'},
+  {cat:'reseau', title:'Capture de trafic', cmd:'tcpdump -i eth0 -w capture.pcap', desc:"Capture le trafic de l'interface eth0 dans un fichier a analyser avec Wireshark."},
+  {cat:'reseau', title:'Ports en ecoute', cmd:'ss -tulnp', desc:'Liste les ports TCP/UDP en ecoute avec le processus associe.'},
+  {cat:'reseau', title:'Listener netcat', cmd:'nc -lvnp 4444', desc:"Ouvre un listener sur le port 4444, utile pour recuperer un reverse shell."},
+  {cat:'reseau', title:'Infos interface reseau', cmd:'ip a && ip route', desc:'Affiche les interfaces reseau, adresses IP et table de routage.'},
+
+  {cat:'web', title:'Bruteforce de repertoires', cmd:'gobuster dir -u http://<IP> -w /usr/share/wordlists/dirb/common.txt -x php,html,txt', desc:'Recherche des fichiers/dossiers caches sur un serveur web.'},
+  {cat:'web', title:'Scan de vulnerabilites web', cmd:'nikto -h http://<IP>', desc:"Scan rapide d'un serveur web pour des mauvaises configurations connues."},
+  {cat:'web', title:'Fingerprint technologies', cmd:'whatweb http://<IP>', desc:"Identifie le CMS, le serveur, les frameworks utilises par un site."},
+  {cat:'web', title:'Test SQLi automatise', cmd:'sqlmap -u "http://<IP>/page.php?id=1" --batch --dbs', desc:'Teste une injection SQL sur le parametre id et liste les bases si vulnerable.'},
+  {cat:'web', title:'Requete POST avec curl', cmd:'curl -s -X POST -d "user=admin&pass=admin" http://<IP>/login', desc:"Envoie une requete POST (utile pour tester un formulaire de connexion)."},
+  {cat:'web', title:'En-tetes HTTP', cmd:'curl -I http://<IP>', desc:"Affiche uniquement les en-tetes de reponse HTTP (serveur, cookies, etc.)."},
+
+  {cat:'crypto', title:'Dechiffrement AES (OpenSSL)', cmd:'openssl enc -aes-256-cbc -d -in fichier.enc -out fichier.dec -k motdepasse', desc:'Dechiffre un fichier AES-256-CBC avec un mot de passe connu.'},
+  {cat:'crypto', title:'Cassage de hash (hashcat)', cmd:'hashcat -m 0 -a 0 hash.txt rockyou.txt', desc:'Attaque par dictionnaire sur un hash MD5 (mode 0) avec rockyou.txt.'},
+  {cat:'crypto', title:'Cassage de hash (john)', cmd:'john --wordlist=rockyou.txt hash.txt', desc:"Alternative a hashcat pour le cassage de hash par dictionnaire."},
+  {cat:'crypto', title:'Decodage Base64', cmd:'echo "<texte>" | base64 -d', desc:'Decode une chaine encodee en Base64.'},
+  {cat:'crypto', title:'Identifier un type de hash', cmd:'hashid <hash>', desc:"Tente d'identifier l'algorithme utilise pour generer un hash donne."},
+
+  {cat:'forensics', title:'Extraction de fichiers embarques', cmd:'binwalk -e fichier', desc:"Detecte et extrait des fichiers/archives caches dans un binaire ou une image."},
+  {cat:'forensics', title:'Metadonnees image', cmd:'exiftool image.jpg', desc:"Affiche les metadonnees EXIF (GPS, appareil, date...) d'une image."},
+  {cat:'forensics', title:'Chaines de caracteres', cmd:'strings -n 8 fichier.bin | less', desc:"Extrait les chaines de caracteres lisibles (8+ caracteres) d'un binaire."},
+  {cat:'forensics', title:'Recuperation de fichiers', cmd:'foremost -i disque.img -o sortie/', desc:"Recupere des fichiers supprimes a partir d'une image disque."},
+  {cat:'forensics', title:'Type de fichier reel', cmd:'file fichier', desc:"Identifie le vrai type d'un fichier, independamment de son extension."},
+
+  {cat:'reverse', title:'Desassemblage', cmd:'objdump -d binaire | less', desc:"Affiche le code assembleur d'un binaire."},
+  {cat:'reverse', title:'Debogueur GDB', cmd:'gdb -q ./binaire', desc:"Lance GDB pour analyser/deboguer un binaire (puis disas main, break, run...)."},
+  {cat:'reverse', title:'Tracage des appels systeme', cmd:'strace ./binaire', desc:"Affiche tous les appels systeme effectues par un programme a l'execution."},
+  {cat:'reverse', title:'Tracage des appels de fonctions', cmd:'ltrace ./binaire', desc:"Affiche les appels aux bibliotheques (libc, etc.) effectues par un programme."},
+
+  {cat:'pwn', title:'Verification des protections', cmd:'checksec --file=./binaire', desc:'Verifie les protections binaires (NX, PIE, Canary, RELRO).'},
+  {cat:'pwn', title:'Squelette pwntools', cmd:'from pwn import *\np = process(\'./binaire\')\np.interactive()', desc:'Squelette Python pwntools pour interagir avec un binaire vulnerable.'},
+  {cat:'pwn', title:'Recherche exploits connus', cmd:'searchsploit <service> <version>', desc:"Recherche des exploits publics correspondant a un service et sa version."},
+  {cat:'pwn', title:'Pattern pour offset', cmd:'pattern_create -l 200', desc:"Genere un motif unique (Metasploit/pwntools) pour trouver un offset de buffer overflow."},
+
+  {cat:'osint', title:'Informations de domaine', cmd:'whois domaine.com', desc:"Affiche les informations d'enregistrement d'un nom de domaine."},
+  {cat:'osint', title:'Enregistrements DNS', cmd:'dig domaine.com ANY', desc:"Recupere tous les enregistrements DNS disponibles pour un domaine."},
+  {cat:'osint', title:'Collecte OSINT automatisee', cmd:'theHarvester -d domaine.com -b all', desc:"Collecte emails, sous-domaines et hotes lies a un domaine depuis des sources publiques."},
+  {cat:'osint', title:'Transfert de zone DNS', cmd:'dig axfr @ns1.domaine.com domaine.com', desc:"Tente un transfert de zone DNS (souvent mal configure et revelateur)."},
+
+  {cat:'stegano', title:'Extraction steghide', cmd:'steghide extract -sf image.jpg', desc:"Extrait des donnees cachees dans une image avec steghide (demande une passphrase)."},
+  {cat:'stegano', title:'Analyse PNG (zsteg)', cmd:'zsteg image.png', desc:"Detecte des donnees cachees dans les bits de poids faible d'une image PNG."},
+  {cat:'stegano', title:'Differences entre images', cmd:'compare img1.png img2.png diff.png', desc:"Compare deux images pour reperer les differences (ImageMagick)."},
+
+  {cat:'privesc', title:'Permissions sudo', cmd:'sudo -l', desc:"Liste les commandes que l'utilisateur courant peut executer en sudo."},
+  {cat:'privesc', title:'Binaires SUID', cmd:'find / -perm -4000 -type f 2>/dev/null', desc:'Recherche les binaires avec le bit SUID positionne (pistes de privesc).'},
+  {cat:'privesc', title:"Script d'enumeration Linux", cmd:'./linpeas.sh', desc:"Script automatise qui recherche de nombreuses pistes d'elevation de privileges Linux."},
+  {cat:'privesc', title:'Upgrade en TTY complet', cmd:'python3 -c "import pty;pty.spawn(\'/bin/bash\')"', desc:"Transforme un shell limite en TTY interactif complet."},
+  {cat:'privesc', title:'Taches cron', cmd:'cat /etc/crontab && ls -la /etc/cron*', desc:"Verifie les taches planifiees, souvent executees avec des privileges eleves."},
+
+  {cat:'autre', title:'Serveur HTTP rapide', cmd:'python3 -m http.server 8000', desc:'Demarre un serveur web simple dans le dossier courant, utile pour transferer des fichiers.'},
+  {cat:'autre', title:'Copie via SSH', cmd:'scp fichier user@hote:/chemin/', desc:'Copie un fichier vers une machine distante via SSH.'},
+  {cat:'autre', title:'Telechargement', cmd:'wget http://<IP>/fichier', desc:'Telecharge un fichier depuis une URL.'}
+];
+
+function catById(id){ return CATEGORIES.find(function(c){return c.id===id;}) || CATEGORIES[CATEGORIES.length-1]; }
+
+/* ===== STATE ===== */
+let challenges = JSON.parse(localStorage.getItem('rl_challenges')||'[]');
+let customCmds = JSON.parse(localStorage.getItem('rl_custom_cmds')||'[]');
+let challengeFilter='all', commandFilter='all', editChallengeId=null;
+let selectedCat='reseau', selectedDiff='Facile', selectedStatus='encours', selectedCmdCat='reseau';
+
+function save(){ localStorage.setItem('rl_challenges', JSON.stringify(challenges)); }
+function saveCustomCmds(){ localStorage.setItem('rl_custom_cmds', JSON.stringify(customCmds)); }
+
+/* ===== UTILS ===== */
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function monthKey(iso){ return iso.slice(0,7); }
+function fmtDate(iso){
+  const d=new Date(iso+'T00:00:00');
+  return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+}
+function fmtDayLabel(iso){
+  const d = new Date(iso+'T00:00:00');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const yest = new Date(today); yest.setDate(today.getDate()-1);
+  if(d.getTime()===today.getTime()) return "AUJOURD'HUI";
+  if(d.getTime()===yest.getTime()) return 'HIER';
+  return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}).toUpperCase().replace('.','');
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); },2000);
+}
+function closeSheet(id){ document.getElementById(id).classList.remove('open'); }
+function openSheet(id){ document.getElementById(id).classList.add('open'); }
+function statusLabel(s){ return s==='resolu'?'Resolu':s==='abandonne'?'Abandonne':'En cours'; }
+
+/* ===== NAVIGATION ===== */
+function goPage(page){
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('tab-'+page).classList.add('active');
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('app-main').scrollTop=0;
+  renderAll();
+}
+function fabAction(){
+  const active=document.querySelector('.page.active').id;
+  if(active==='page-commands') openCommandModal();
+  else openChallengeModal();
+}
+function renderAll(){
+  renderHome(); renderChallenges(); renderCommands(); renderStats();
+}
+
+/* ===== HOME ===== */
+function renderHome(){
+  document.getElementById('stat-total').textContent=challenges.length;
+  document.getElementById('stat-resolu').textContent=challenges.filter(function(c){return c.status==='resolu';}).length;
+  document.getElementById('stat-encours').textContent=challenges.filter(function(c){return c.status==='encours';}).length;
+  const totalMin=challenges.reduce(function(s,c){return s+(c.time||0);},0);
+  document.getElementById('stat-time').textContent=(totalMin/60).toFixed(1).replace('.0','')+'h';
+
+  const counts={};
+  challenges.forEach(function(c){ counts[c.cat]=(counts[c.cat]||0)+1; });
+  const total=challenges.length;
+  const present=CATEGORIES.filter(function(c){return counts[c.id]>0;}).sort(function(a,b){return (counts[b.id]||0)-(counts[a.id]||0);});
+  const catsEl=document.getElementById('home-categories');
+  if(!present.length){
+    catsEl.innerHTML='<div class="empty" style="padding:24px 10px;">'
+      +'<div class="empty-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>'
+      +'<h3>Aucun challenge enregistre</h3>'
+      +'<p>Touchez le bouton + pour ajouter votre premier challenge ou lab.</p>'
+      +'</div>';
+  } else {
+    catsEl.innerHTML=present.map(function(c){
+      const n=counts[c.id]||0;
+      const pct=total>0?Math.round((n/total)*100):0;
+      return '<div class="cat-bar-row">'
+        +'<div class="cat-bar-hd">'
+        +'<div class="cat-bar-name"><span class="tag" style="color:'+c.color+';">'+c.label+'</span></div>'
+        +'<div class="cat-bar-val">'+n+'</div>'
+        +'</div>'
+        +'<div class="cat-bar-track"><div class="cat-bar-fill" style="width:'+pct+'%;background:'+c.color+';"></div></div>'
+        +'</div>';
+    }).join('');
+  }
+
+  const recent=challenges.slice().sort(function(a,b){return b.createdAt-a.createdAt;}).slice(0,5);
+  const recEl=document.getElementById('home-recent');
+  if(!recent.length){
+    recEl.innerHTML='<div class="empty">'
+      +'<div class="empty-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>'
+      +'<h3>Rien a afficher</h3>'
+      +'<p>Vos challenges les plus recents apparaitront ici.</p>'
+      +'</div>';
+  } else {
+    recEl.innerHTML=recent.map(renderChallengeRow).join('');
+  }
+}
+
+/* ===== CHALLENGE ROW ===== */
+function renderChallengeRow(c){
+  const cat=catById(c.cat);
+  const diffColor=DIFF_COLORS[c.difficulty]||'#8B949E';
+  let meta='<span>'+fmtDate(c.date)+'</span><span>'+c.platform+'</span><span style="color:'+diffColor+';">'+c.difficulty+'</span>';
+  if(c.time) meta+='<span>'+c.time+'min</span>';
+  return '<div class="logline" style="border-left-color:'+cat.color+';" onclick="openChallengeModal('+c.id+')">'
+    +'<div class="logline-main">'
+    +'<div class="logline-top">'
+    +'<span class="tag" style="color:'+cat.color+';">'+cat.label+'</span>'
+    +'<span class="logline-title">'+c.title+'</span>'
+    +'</div>'
+    +'<div class="logline-meta">'+meta+'</div>'
+    +'</div>'
+    +'<div class="status-tag '+c.status+'">'+statusLabel(c.status)+'</div>'
+    +'</div>';
+}
+
+/* ===== CHALLENGES PAGE ===== */
+function renderChallengesChips(){
+  let html='<div class="chip active" data-f="all" onclick="setChallengeFilter(\'all\')">Tous</div>';
+  CATEGORIES.forEach(function(c){
+    html+='<div class="chip" data-f="'+c.id+'" onclick="setChallengeFilter(\''+c.id+'\')">'+c.label+'</div>';
+  });
+  document.getElementById('challenges-chips').innerHTML=html;
+}
+function setChallengeFilter(f){
+  challengeFilter=f;
+  document.querySelectorAll('#challenges-chips [data-f]').forEach(function(c){ c.classList.toggle('active',c.dataset.f===f); });
+  renderChallenges();
+}
+function renderChallenges(){
+  const search=(document.getElementById('challenges-search').value||'').toLowerCase();
+  let list=challenges.filter(function(c){
+    const mf=challengeFilter==='all' || c.cat===challengeFilter;
+    const ms=!search ||
+      c.title.toLowerCase().indexOf(search)>-1 ||
+      (c.tools||'').toLowerCase().indexOf(search)>-1 ||
+      (c.writeup||'').toLowerCase().indexOf(search)>-1 ||
+      c.platform.toLowerCase().indexOf(search)>-1;
+    return mf&&ms;
+  });
+  list=list.slice().sort(function(a,b){ return b.date.localeCompare(a.date) || b.createdAt-a.createdAt; });
+
+  document.getElementById('challenges-count').textContent=challenges.length+(challenges.length===1?' entree':' entrees');
+
+  const listEl=document.getElementById('challenges-list');
+  if(!list.length){
+    listEl.innerHTML='<div class="empty">'
+      +'<div class="empty-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>'
+      +'<h3>Aucune entree</h3>'
+      +'<p>'+(challenges.length?'Essayez une autre recherche ou un autre filtre.':'Touchez le bouton + pour ajouter votre premier challenge.')+'</p>'
+      +'</div>';
+    return;
+  }
+  const groups={};
+  list.forEach(function(c){ (groups[c.date]=groups[c.date]||[]).push(c); });
+  const dates=Object.keys(groups).sort(function(a,b){return b.localeCompare(a);});
+  listEl.innerHTML=dates.map(function(date){
+    const items=groups[date];
+    return '<div class="day-divider">'
+      +'<div class="day-label">'+fmtDayLabel(date)+'</div>'
+      +'<div class="day-line"></div>'
+      +'<div class="day-count">'+items.length+'</div>'
+      +'</div>'
+      + items.map(renderChallengeRow).join('');
+  }).join('');
+}
+
+/* ===== COMMANDS PAGE ===== */
+function renderCommandsChips(){
+  let html='<div class="chip active" data-f="all" onclick="setCommandFilter(\'all\')">Tous</div>';
+  CATEGORIES.forEach(function(c){
+    html+='<div class="chip" data-f="'+c.id+'" onclick="setCommandFilter(\''+c.id+'\')">'+c.label+'</div>';
+  });
+  document.getElementById('commands-chips').innerHTML=html;
+}
+function setCommandFilter(f){
+  commandFilter=f;
+  document.querySelectorAll('#commands-chips [data-f]').forEach(function(c){ c.classList.toggle('active',c.dataset.f===f); });
+  renderCommands();
+}
+function renderCommands(){
+  const search=(document.getElementById('commands-search').value||'').toLowerCase();
+  const all=CMD_LIBRARY.map(function(c,i){ return Object.assign({}, c, {custom:false, idx:i}); })
+    .concat(customCmds.map(function(c,i){ return Object.assign({}, c, {custom:true, idx:i}); }));
+  let list=all.filter(function(c){
+    const mf=commandFilter==='all' || c.cat===commandFilter;
+    const ms=!search ||
+      c.title.toLowerCase().indexOf(search)>-1 ||
+      c.cmd.toLowerCase().indexOf(search)>-1 ||
+      (c.desc||'').toLowerCase().indexOf(search)>-1;
+    return mf&&ms;
+  });
+
+  const listEl=document.getElementById('commands-list');
+  if(!list.length){
+    listEl.innerHTML='<div class="empty">'
+      +'<div class="empty-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>'
+      +'<h3>Aucune commande</h3>'
+      +'<p>Essayez une autre recherche ou un autre domaine.</p>'
+      +'</div>';
+    return;
+  }
+
+  const groups={};
+  list.forEach(function(c){ (groups[c.cat]=groups[c.cat]||[]).push(c); });
+  const order=CATEGORIES.map(function(c){return c.id;}).filter(function(id){return groups[id];});
+  listEl.innerHTML=order.map(function(catId){
+    const cat=catById(catId);
+    const items=groups[catId];
+    return '<div class="cmd-cat-hd" style="color:'+cat.color+';"><span class="cmd-cat-dot" style="background:'+cat.color+';"></span>'+cat.label+'</div>'
+      + items.map(function(c){ return renderCommandCard(c, cat); }).join('');
+  }).join('');
+}
+function renderCommandCard(c, cat){
+  const cmdEscaped=encodeURIComponent(c.cmd);
+  let del='';
+  if(c.custom){
+    del='<div class="cmd-del" onclick="deleteCustomCmd('+c.idx+')">'
+      +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>'
+      +'</div>';
+  }
+  let desc='';
+  if(c.desc){ desc='<div class="cmd-desc">'+c.desc+'</div>'; }
+  return '<div class="cmd-card" style="border-left-color:'+cat.color+';">'
+    +'<div class="cmd-top">'
+    +'<div class="cmd-title">'+c.title+'</div>'
+    + del
+    +'</div>'
+    +'<div class="cmd-line">'
+    +'<span style="overflow-x:auto;">'+c.cmd+'</span>'
+    +'<button class="cmd-copy" onclick="copyCmd(this, \''+cmdEscaped+'\')">'
+    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
+    +'</button>'
+    +'</div>'
+    + desc
+    +'</div>';
+}
+function copyCmd(btn, encoded){
+  const text=decodeURIComponent(encoded);
+  navigator.clipboard.writeText(text).then(function(){
+    btn.classList.add('copied');
+    btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    toast('Commande copiee');
+    setTimeout(function(){
+      btn.classList.remove('copied');
+      btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    },1500);
+  }).catch(function(){ toast('Copie impossible sur ce navigateur'); });
+}
+function deleteCustomCmd(idx){
+  if(!confirm('Supprimer cette commande ?')) return;
+  customCmds.splice(idx,1);
+  saveCustomCmds();
+  toast('Commande supprimee');
+  renderCommands();
+}
+
+/* ===== STATS ===== */
+function renderStats(){
+  const platCounts={};
+  challenges.forEach(function(c){ platCounts[c.platform]=(platCounts[c.platform]||0)+1; });
+  const total=challenges.length;
+  const platEl=document.getElementById('stats-platform');
+  const plats=Object.keys(platCounts).sort(function(a,b){return platCounts[b]-platCounts[a];});
+  if(!plats.length){
+    platEl.innerHTML='<div class="empty" style="padding:24px 10px;"><p>Aucune donnee pour le moment.</p></div>';
+  } else {
+    platEl.innerHTML=plats.map(function(p){
+      const n=platCounts[p];
+      const pct=Math.round((n/total)*100);
+      return '<div class="cat-bar-row">'
+        +'<div class="cat-bar-hd"><div class="cat-bar-name">'+p+'</div><div class="cat-bar-val">'+n+'</div></div>'
+        +'<div class="cat-bar-track"><div class="cat-bar-fill" style="width:'+pct+'%;background:var(--accent);"></div></div>'
+        +'</div>';
+    }).join('');
+  }
+
+  const diffCounts={};
+  challenges.forEach(function(c){ diffCounts[c.difficulty]=(diffCounts[c.difficulty]||0)+1; });
+  const diffEl=document.getElementById('stats-difficulty');
+  const diffs=['Facile','Moyen','Difficile','Insane'].filter(function(d){return diffCounts[d];});
+  if(!diffs.length){
+    diffEl.innerHTML='<div class="empty" style="padding:24px 10px;"><p>Aucune donnee pour le moment.</p></div>';
+  } else {
+    diffEl.innerHTML=diffs.map(function(d){
+      const n=diffCounts[d];
+      const pct=Math.round((n/total)*100);
+      return '<div class="cat-bar-row">'
+        +'<div class="cat-bar-hd"><div class="cat-bar-name">'+d+'</div><div class="cat-bar-val">'+n+'</div></div>'
+        +'<div class="cat-bar-track"><div class="cat-bar-fill" style="width:'+pct+'%;background:'+DIFF_COLORS[d]+';"></div></div>'
+        +'</div>';
+    }).join('');
+  }
+
+  const months=[];
+  const now=new Date();
+  for(let i=5;i>=0;i--){ months.push(new Date(now.getFullYear(), now.getMonth()-i, 1)); }
+  const monthCounts=months.map(function(d){
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    return challenges.filter(function(c){return monthKey(c.date)===key;}).length;
+  });
+  const maxVal=Math.max.apply(null, monthCounts.concat([1]));
+  document.getElementById('trend-chart').innerHTML=months.map(function(d,i){
+    const h=Math.max((monthCounts[i]/maxVal)*100, monthCounts[i]>0?6:2);
+    return '<div class="trend-col">'
+      +'<div class="trend-val">'+monthCounts[i]+'</div>'
+      +'<div class="trend-bar" style="height:'+h+'%;'+(monthCounts[i]===0?'background:var(--line);':'')+'"></div>'
+      +'<div class="trend-lbl">'+d.toLocaleDateString('fr-FR',{month:'short'}).toUpperCase().replace('.','')+'</div>'
+      +'</div>';
+  }).join('');
+}
+
+/* ===== ADD/EDIT CHALLENGE ===== */
+function renderCatGrid(){
+  document.getElementById('cat-grid').innerHTML=CATEGORIES.map(function(c){
+    return '<div class="type-opt '+(c.id===selectedCat?'active':'')+'" data-cat="'+c.id+'" onclick="selectCat(\''+c.id+'\')">'
+      +'<span class="type-opt-dot" style="background:'+c.color+';"></span>'
+      +'<span class="type-opt-lbl">'+c.label+'</span>'
+      +'</div>';
+  }).join('');
+}
+function selectCat(id){
+  selectedCat=id;
+  document.querySelectorAll('#cat-grid .type-opt').forEach(function(el){ el.classList.toggle('active', el.dataset.cat===id); });
+}
+function selectDiff(d){
+  selectedDiff=d;
+  document.querySelectorAll('#diff-switch .switch-btn').forEach(function(el){ el.classList.toggle('active', el.dataset.d===d); });
+}
+function selectStatus(s){
+  selectedStatus=s;
+  document.querySelectorAll('#status-switch .switch-btn').forEach(function(el){ el.classList.toggle('active', el.dataset.s===s); });
+}
+function openChallengeModal(id){
+  editChallengeId=id||null;
+  renderCatGrid();
+  if(editChallengeId){
+    const c=challenges.find(function(x){return x.id===editChallengeId;}); if(!c) return;
+    document.getElementById('challenge-modal-title').textContent='Modifier le challenge';
+    selectedCat=c.cat; renderCatGrid();
+    document.getElementById('f-title').value=c.title;
+    document.getElementById('f-platform').value=c.platform;
+    document.getElementById('f-date').value=c.date;
+    selectDiff(c.difficulty);
+    selectStatus(c.status);
+    document.getElementById('f-time').value=c.time||'';
+    document.getElementById('f-tools').value=c.tools||'';
+    document.getElementById('f-writeup').value=c.writeup||'';
+    document.getElementById('challenge-delete-row').style.display='block';
+  } else {
+    document.getElementById('challenge-modal-title').textContent='Nouveau challenge';
+    selectedCat='reseau'; renderCatGrid();
+    document.getElementById('f-title').value='';
+    document.getElementById('f-platform').value='HackTheBox';
+    document.getElementById('f-date').value=todayISO();
+    selectDiff('Facile');
+    selectStatus('encours');
+    document.getElementById('f-time').value='';
+    document.getElementById('f-tools').value='';
+    document.getElementById('f-writeup').value='';
+    document.getElementById('challenge-delete-row').style.display='none';
+  }
+  openSheet('modal-challenge');
+}
+function saveChallenge(){
+  const title=document.getElementById('f-title').value.trim();
+  if(!title){ toast('Indiquez un titre'); return; }
+  const obj={
+    id: editChallengeId || Date.now(),
+    title: title, cat:selectedCat,
+    platform: document.getElementById('f-platform').value,
+    date: document.getElementById('f-date').value || todayISO(),
+    difficulty: selectedDiff,
+    status: selectedStatus,
+    time: document.getElementById('f-time').value?parseInt(document.getElementById('f-time').value):0,
+    tools: document.getElementById('f-tools').value.trim(),
+    writeup: document.getElementById('f-writeup').value.trim(),
+    createdAt: editChallengeId ? ((challenges.find(function(x){return x.id===editChallengeId;})||{}).createdAt || Date.now()) : Date.now()
+  };
+  if(editChallengeId){
+    const i=challenges.findIndex(function(x){return x.id===editChallengeId;});
+    if(i>-1) challenges[i]=obj;
+  } else {
+    challenges.push(obj);
+  }
+  save();
+  closeSheet('modal-challenge');
+  toast(editChallengeId?'Entree modifiee':'Challenge enregistre');
+  renderAll();
+}
+function deleteChallenge(){
+  if(!confirm('Supprimer cette entree ?')) return;
+  challenges=challenges.filter(function(c){return c.id!==editChallengeId;});
+  save();
+  closeSheet('modal-challenge');
+  toast('Entree supprimee');
+  renderAll();
+}
+
+/* ===== ADD CUSTOM COMMAND ===== */
+function renderCmdCatGrid(){
+  document.getElementById('cmd-cat-grid').innerHTML=CATEGORIES.map(function(c){
+    return '<div class="type-opt '+(c.id===selectedCmdCat?'active':'')+'" data-cat="'+c.id+'" onclick="selectCmdCat(\''+c.id+'\')">'
+      +'<span class="type-opt-dot" style="background:'+c.color+';"></span>'
+      +'<span class="type-opt-lbl">'+c.label+'</span>'
+      +'</div>';
+  }).join('');
+}
+function selectCmdCat(id){
+  selectedCmdCat=id;
+  document.querySelectorAll('#cmd-cat-grid .type-opt').forEach(function(el){ el.classList.toggle('active', el.dataset.cat===id); });
+}
+function openCommandModal(){
+  selectedCmdCat='reseau';
+  renderCmdCatGrid();
+  document.getElementById('fc-title').value='';
+  document.getElementById('fc-command').value='';
+  document.getElementById('fc-desc').value='';
+  openSheet('modal-command');
+}
+function saveCommand(){
+  const title=document.getElementById('fc-title').value.trim();
+  const cmd=document.getElementById('fc-command').value.trim();
+  if(!title||!cmd){ toast('Titre et commande requis'); return; }
+  customCmds.push({
+    cat:selectedCmdCat, title:title, cmd:cmd,
+    desc:document.getElementById('fc-desc').value.trim()
+  });
+  saveCustomCmds();
+  closeSheet('modal-command');
+  toast('Commande ajoutee');
+  renderCommands();
+}
+
+/* ===== INIT ===== */
+document.getElementById('topbar-date').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+document.getElementById('f-date').value=todayISO();
+selectDiff('Facile');
+selectStatus('encours');
+renderChallengesChips();
+renderCommandsChips();
+renderCatGrid();
+renderCmdCatGrid();
+renderAll();
+</script>
+</body>
+</html>
